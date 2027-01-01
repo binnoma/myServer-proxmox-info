@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-ServerPulse — 内部服务器状态侧边监视器
+myServer-proxmox-info — Proxmox VE status panel for the Windows desktop
 ---------------------------------------
 * 常驻屏幕右侧、置顶显示
 * 实时检测服务器是否在线（TCP / API 双层判断）
@@ -85,7 +85,7 @@ STRINGS = {
         "alert_stopped_body": "{name}（{kind}）已停止运行",
         "alert_recovered_body": "{host}:{port} 重新在线",
         "alert_hint": "点击关闭 · 8 秒后自动消失",
-        "settings_title": "ServerPulse 设置",
+        "settings_title": f"{APP_NAME} Settings",
         "name": "服务器名称", "host": "IP 地址 / 主机名", "port": "端口",
         "auth": "认证方式", "mode_none": "仅检测在线（不需要账号）",
         "mode_token": "API Token（推荐）", "mode_password": "用户名 + 密码",
@@ -129,7 +129,7 @@ STRINGS = {
         "alert_stopped_body": "{name} ({kind}) has stopped",
         "alert_recovered_body": "{host}:{port} is back online",
         "alert_hint": "Click to dismiss · auto-closes in 8s",
-        "settings_title": "ServerPulse Settings",
+        "settings_title": f"{APP_NAME} Settings",
         "name": "Display name", "host": "IP address / hostname", "port": "Port",
         "auth": "Authentication", "mode_none": "Reachability only (no account)",
         "mode_token": "API token (recommended)", "mode_password": "Username + password",
@@ -173,7 +173,7 @@ STRINGS = {
         "alert_stopped_body": "توقف {name} ({kind})",
         "alert_recovered_body": "{host}:{port} عاد متصلاً",
         "alert_hint": "انقر للإغلاق · يختفي بعد 8 ثوانٍ",
-        "settings_title": "إعدادات ServerPulse",
+        "settings_title": f"إعدادات {APP_NAME}",
         "name": "اسم الخادم", "host": "عنوان IP / اسم المضيف", "port": "المنفذ",
         "auth": "طريقة المصادقة", "mode_none": "فحص الاتصال فقط",
         "mode_token": "رمز API الموصى به", "mode_password": "اسم المستخدم وكلمة المرور",
@@ -681,7 +681,7 @@ def work_area():
     return 0, 0, 1920, 1040
 
 
-class ServerPulseApp:
+class MyServerApp:
     def __init__(self, root, cfg):
         import tkinter as tk
         self.tk = tk
@@ -1294,7 +1294,7 @@ class SettingsDialog:
 def acquire_single_instance():
     try:
         k32 = ctypes.windll.kernel32
-        handle = k32.CreateMutexW(None, False, "Local\\ServerPulseWidget_SingleInstance")
+        handle = k32.CreateMutexW(None, False, "Local\\myServer-proxmox-info_SingleInstance")
         if k32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
             return None
         return handle
@@ -1329,9 +1329,9 @@ def main():
         cfg["demo"] = True
     root = tk.Tk()
     root.withdraw()
-    ServerPulseApp(root, cfg)
+    MyServerApp(root, cfg)
     root.deiconify()
-    logging.info("ServerPulse started")
+    logging.info(f"{APP_NAME} {APP_VERSION} started")
     root.mainloop()
 
 
