@@ -1,0 +1,22 @@
+# local runtime state — never commit
+config.json
+logs/
+*.log
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+*.lnk
+
+# misc
+*.bak
+*.tmp
+.~*

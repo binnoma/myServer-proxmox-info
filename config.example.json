@@ -1,0 +1,31 @@
+{
+  "lang": "en",
+  "server": {
+    "name": "Internal Server (Proxmox VE)",
+    "host": "192.168.0.25",
+    "port": 8006,
+    "scheme": "https"
+  },
+  "auth": {
+    "mode": "none",
+    "user": "root@pam",
+    "token_id": "",
+    "password_enc": "",
+    "token_secret_enc": ""
+  },
+  "check_interval": 10,
+  "extra_endpoints": [],
+  "ui": {
+    "width": 330,
+    "collapsed_width": 54,
+    "opacity": 1.0,
+    "always_on_top": true,
+    "start_collapsed": false,
+    "side": "right"
+  },
+  "alerts": {
+    "popup": true,
+    "sound": true,
+    "on_service_stop": true
+  }
+}
