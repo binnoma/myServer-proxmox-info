@@ -31,12 +31,64 @@ import urllib.request
 import urllib.error
 from datetime import datetime
 
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
+def _app_dir():
+    """Running from source: the folder holding this script.
+    Running as a PyInstaller EXE: the folder holding the EXE, so config.json
+    and logs/ stay next to the program instead of inside the temp unpack dir."""
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(os.path.abspath(sys.executable))
+    return os.path.dirname(os.path.abspath(__file__))
+
+
+APP_DIR = _app_dir()
+
+
+def resource_path(name):
+    """Bundled asset (icon) inside the PyInstaller bundle, else next to the app."""
+    base = getattr(sys, "_MEIPASS", APP_DIR)
+    return os.path.join(base, name)
+
+
 APP_NAME = "myServer-proxmox-info"
 APP_VERSION = "1.0.0"
 REPO_URL = "https://github.com/binnoma/myServer-proxmox-info"
 CONFIG_PATH = os.path.join(APP_DIR, "config.json")
 LOG_DIR = os.path.join(APP_DIR, "logs")
+
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+
+
+def autostart_command():
+    """Command line that Windows should run at logon for this installation."""
+    if getattr(sys, "frozen", False):
+        return f'"{os.path.abspath(sys.executable)}"'
+    pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+    if not os.path.exists(pyw):
+        pyw = sys.executable
+    return f'"{pyw}" "{os.path.abspath(__file__)}"'
+
+
+def autostart_enabled():
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
+            winreg.QueryValueEx(k, APP_NAME)
+        return True
+    except Exception:
+        return False
+
+
+def set_autostart(on):
+    """Add/remove the HKCU Run entry. No admin rights needed."""
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+        if on:
+            winreg.SetValueEx(k, APP_NAME, 0, winreg.REG_SZ, autostart_command())
+        else:
+            try:
+                winreg.DeleteValue(k, APP_NAME)
+            except FileNotFoundError:
+                pass
 
 # ----------------------------------------------------------------------------- 视觉常量
 BG = "#0e141b"
@@ -80,6 +132,7 @@ STRINGS = {
         "stopped_suffix": "已停止",
         "menu_refresh": "立即刷新", "menu_settings": "设置…",
         "menu_open_web": "打开服务器管理页面", "menu_collapse": "折叠 / 展开", "menu_quit": "退出",
+        "menu_autostart": "开机自启",
         "alert_offline": "服务器离线", "alert_recovered": "服务器已恢复",
         "alert_degraded": "服务异常", "alert_stopped": "服务已停止",
         "alert_stopped_body": "{name}（{kind}）已停止运行",
@@ -124,6 +177,7 @@ STRINGS = {
         "stopped_suffix": "stopped",
         "menu_refresh": "Refresh now", "menu_settings": "Settings…",
         "menu_open_web": "Open server console", "menu_collapse": "Collapse / expand", "menu_quit": "Quit",
+        "menu_autostart": "Start with Windows",
         "alert_offline": "Server offline", "alert_recovered": "Server recovered",
         "alert_degraded": "Service degraded", "alert_stopped": "Service stopped",
         "alert_stopped_body": "{name} ({kind}) has stopped",
@@ -168,6 +222,7 @@ STRINGS = {
         "stopped_suffix": "متوقف",
         "menu_refresh": "تحديث الآن", "menu_settings": "الإعدادات…",
         "menu_open_web": "فتح صفحة الإدارة", "menu_collapse": "طي / توسيع", "menu_quit": "خروج",
+        "menu_autostart": "ابدأ مع ويندوز",
         "alert_offline": "الخادم غير متصل", "alert_recovered": "عاد الخادم للعمل",
         "alert_degraded": "خدمة غير طبيعية", "alert_stopped": "توقفت خدمة",
         "alert_stopped_body": "توقف {name} ({kind})",
@@ -686,6 +741,10 @@ class MyServerApp:
         import tkinter as tk
         self.tk = tk
         self.root = root
+        try:
+            root.iconbitmap(default=resource_path("app.ico"))
+        except Exception:
+            pass
         self.cfg = cfg
         self.q = queue.Queue()
         self.stop_evt = threading.Event()
@@ -694,7 +753,7 @@ class MyServerApp:
         self.collapsed = bool(cfg["ui"].get("start_collapsed"))
         self.last_snap = None
         self.svc_rows = {}
-        self.set_lang(cfg.get("lang", "zh"))
+        self.set_lang(cfg.get("lang", "en"))
         self.UI_FONT = FONT_AR if self.rtl else FONT_UI
 
         self.expanded_w = int(cfg["ui"].get("width", 330))
@@ -719,7 +778,7 @@ class MyServerApp:
 
     # ---------- 语言
     def set_lang(self, lang):
-        self.lang = lang if lang in STRINGS else "zh"
+        self.lang = lang if lang in STRINGS else "en"
         self.rtl = self.lang == "ar"
 
     def t(self, key, **kw):
@@ -855,7 +914,21 @@ class MyServerApp:
         self.menu.add_command(label=self.t("menu_open_web"), command=self.open_web)
         self.menu.add_separator()
         self.menu.add_command(label=self.t("menu_collapse"), command=self.toggle_collapse)
+        self.autostart_var = tk.BooleanVar(value=autostart_enabled())
+        self.menu.add_checkbutton(label=self.t("menu_autostart"),
+                                  variable=self.autostart_var,
+                                  command=self.toggle_autostart)
         self.menu.add_command(label=self.t("menu_quit"), command=self.quit)
+
+    def toggle_autostart(self):
+        want = bool(self.autostart_var.get())
+        try:
+            set_autostart(want)
+        except Exception as e:
+            logging.warning("autostart change failed: %s", e)
+            self.autostart_var.set(autostart_enabled())
+            return
+        logging.info("autostart %s", "enabled" if want else "disabled")
 
     def _metric_row(self, title_key, index, bar=True):
         tk = self.tk
@@ -934,7 +1007,7 @@ class MyServerApp:
         self.cfg = cfg
         self.expanded_w = int(cfg["ui"].get("width", 330))
         if lang_changed:
-            self.set_lang(cfg.get("lang", "zh"))
+            self.set_lang(cfg.get("lang", "en"))
             self.rebuild_ui()
         else:
             self.build_menu()

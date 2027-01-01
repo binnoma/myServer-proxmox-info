@@ -1,5 +1,7 @@
 # myServer-proxmox-info
 
+<p align="center"><img src="docs/icon.png" width="96" alt="myServer-proxmox-info icon"></p>
+
 A tiny, always-on-top status panel for the right edge of your Windows desktop. It answers two questions at a glance:
 
 1. **Is my Proxmox VE host alive?** — host reachable, web port open, API answering, latency.
@@ -8,6 +10,17 @@ A tiny, always-on-top status panel for the right edge of your Windows desktop. I
 It starts automatically at login, sits quietly on the right side of the screen, and only makes noise when something changes: the server goes down, the API stops answering, or a guest stops running.
 
 Built for a home lab or office "internal server". No cloud account, no agent installed on the server, no third-party Python packages.
+
+## Download (Windows, no Python required)
+
+**[Download myServer-proxmox-info.exe v1.0.0](https://github.com/binnoma/myServer-proxmox-info/releases/latest)** — single file, ~12 MB, Windows 10/11 x64.
+
+1. Put the EXE in a folder you can write to, e.g. `C:\Users\<you>\Programs\myServer-proxmox-info\`. `config.json` and `logs\` are created next to the EXE, so avoid `C:\Program Files`.
+2. Double-click it. The panel docks to the right edge of the screen.
+3. Right-click the panel → **Settings** to set your Proxmox host (and an API token if you want the guest list).
+4. Right-click → **Start with Windows** to make it launch at every login (writes one `HKCU\...\Run` entry; no admin rights, no installer).
+
+> The build is not code-signed, so Windows SmartScreen may say *"Windows protected your PC"* the first time. Click **More info → Run anyway**. You can also verify the binary yourself by building it from source with `build_exe.ps1`.
 
 ```
 +-------------------------------+
@@ -61,16 +74,26 @@ The Arabic UI is fully mirrored (RTL): the status dot moves to the right, rows f
 | Item | Version |
 |---|---|
 | Windows | 10 / 11 (x64) |
-| Python | 3.9+ with tkinter (tested on 3.14) |
+| Python | only for the source build — 3.9+ with tkinter (tested on 3.14) |
 | Proxmox VE | 7.x / 8.x (API v2) |
 
-## Quick start
+## Run from source (optional)
 
 1. Install Python 3 from [python.org](https://www.python.org/downloads/windows/) and tick **Add python.exe to PATH**.
-2. Download this repository into a folder, e.g. `C:\Tools\myServer-proxmox-info`.
+2. Copy this repository into a folder, e.g. `C:\Tools\myServer-proxmox-info`.
 3. Run `install_autostart.ps1` (right-click then *Run with PowerShell*). It creates a login shortcut in your Startup folder plus a desktop shortcut.
 4. Launch it, then right-click the panel and open **Settings** to fill in your host.
 5. Recommended: add an API token so the guest list and host metrics appear.
+
+## Build the EXE yourself
+
+```powershell
+python -m pip install pyinstaller
+powershell -ExecutionPolicy Bypass -File build_exe.ps1
+# -> dist\myServer-proxmox-info.exe
+```
+
+The build is a single `--onefile --windowed` binary with the icon and version resource embedded (`build\version_info.txt`). Nothing else is required on the target machine.
 
 ## Proxmox API token (recommended)
 
@@ -119,12 +142,14 @@ Transitions are written to `logs/myserver-proxmox-info.log` (1 MB x 3 rotation).
 - **"Server offline" but the Proxmox web UI opens in a browser** — this machine cannot reach the host (VPN, firewall, wrong scheme). Test with `Test-NetConnection 192.168.0.25 -Port 8006`.
 - **"Auto-login paused after 3 failures"** — wrong password or token, or the account enforces TFA. Use an API token, then Save; the counter resets.
 - **No guest list** — auth mode is `none`. The panel intentionally shows *No service data yet* instead of guessing.
-- **Nothing appears at login** — check that the shortcut exists in `shell:startup` and points to the `pythonw.exe` you installed.
+- **Nothing appears at login** — EXE build: right-click the panel and make sure **Start with Windows** is ticked. Source build: check the shortcut in `shell:startup`.
 - **Panel hides behind fullscreen apps** — expected for a normal window; uncheck *Always on top* if it gets in the way.
+- **Config not saved next to the EXE** — the folder is read-only (e.g. `C:\Program Files`). Move the EXE somewhere writable.
 
 ## Uninstall
 
-Run `uninstall_autostart.ps1`, then delete the folder. Nothing is written to the Windows registry.
+- **EXE build** — right-click the panel → untick **Start with Windows**, quit it, then delete the folder (and `logs\`/`config.json` inside it). Nothing else is left behind.
+- **Source build** — run `uninstall_autostart.ps1`, then delete the folder.
 
 ## Security notes
 
