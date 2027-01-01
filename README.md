@@ -22,7 +22,7 @@ Built for a home lab or office "internal server". No cloud account, no agent ins
 
 > The build is not code-signed, so Windows SmartScreen may say *"Windows protected your PC"* the first time. Click **More info → Run anyway**. You can also verify the binary yourself by building it from source with `build_exe.ps1`.
 >
-> SHA-256 of `myServer-proxmox-info.exe` (v1.0.0): `14EBA66922752082BFAC9EF5BD5E63235C44F783DC0B42E824623A4EF31692B8`
+> SHA-256 of `myServer-proxmox-info.exe` (v1.0.1): `E0A3390E21B56A463D16C4077E3A0FE139939E08622D8C244D3A70827E06AC0A`
 
 ```
 +-------------------------------+
@@ -53,7 +53,9 @@ Built for a home lab or office "internal server". No cloud account, no agent ins
 |---|---|---|
 | <img src="docs/preview-en.png" width="240"> | <img src="docs/preview-zh.png" width="240"> | <img src="docs/preview-ar.png" width="240"> |
 
-Captured with the panel in `none` auth mode, so host metrics read `—` on purpose: without credentials the panel refuses to guess.
+The three shots above use `none` auth mode, so host metrics read `—` on purpose: without credentials the panel refuses to guess. Signed in with a password it looks like this — CPU / memory / uptime plus every guest with its real state:
+
+<img src="docs/preview-live.png" width="260" alt="panel with live data"> 
 
 ## Features
 

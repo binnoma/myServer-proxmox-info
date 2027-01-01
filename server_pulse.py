@@ -50,7 +50,7 @@ def resource_path(name):
 
 
 APP_NAME = "myServer-proxmox-info"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 REPO_URL = "https://github.com/binnoma/myServer-proxmox-info"
 CONFIG_PATH = os.path.join(APP_DIR, "config.json")
 LOG_DIR = os.path.join(APP_DIR, "logs")
@@ -486,7 +486,8 @@ class Proxmox:
             )
         elif with_auth and auth.get("mode") == "password":
             self._ensure_ticket()
-            req.add_header("Cookie", f'PVEAuthCookie="{self._ticket}"')
+            # Proxmox VE 9 rejects a quoted cookie value with 401 — send it bare.
+            req.add_header("Cookie", f"PVEAuthCookie={self._ticket}")
             if method != "GET":
                 req.add_header("CSRFPreventionToken", self._csrf or "")
         try:

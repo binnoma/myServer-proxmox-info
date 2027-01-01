@@ -2,8 +2,8 @@
 # Windows version resource for myServer-proxmox-info.exe
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 0, 0, 0),
-    prodvers=(1, 0, 0, 0),
+    filevers=(1, 0, 1, 0),
+    prodvers=(1, 0, 1, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -19,12 +19,12 @@ VSVersionInfo(
           [
             StringStruct('CompanyName', 'binnoma'),
             StringStruct('FileDescription', 'myServer-proxmox-info - Proxmox VE status panel'),
-            StringStruct('FileVersion', '1.0.0.0'),
+            StringStruct('FileVersion', '1.0.1.0'),
             StringStruct('InternalName', 'myServer-proxmox-info'),
             StringStruct('LegalCopyright', 'Copyright (c) 2027 binnoma. MIT License.'),
             StringStruct('OriginalFilename', 'myServer-proxmox-info.exe'),
             StringStruct('ProductName', 'myServer-proxmox-info'),
-            StringStruct('ProductVersion', '1.0.0.0')
+            StringStruct('ProductVersion', '1.0.1.0')
           ]
         )
       ]
@@ -32,3 +32,4 @@ VSVersionInfo(
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ]
 )
+
