@@ -21,6 +21,8 @@ Built for a home lab or office "internal server". No cloud account, no agent ins
 4. Right-click → **Start with Windows** to make it launch at every login (writes one `HKCU\...\Run` entry; no admin rights, no installer).
 
 > The build is not code-signed, so Windows SmartScreen may say *"Windows protected your PC"* the first time. Click **More info → Run anyway**. You can also verify the binary yourself by building it from source with `build_exe.ps1`.
+>
+> SHA-256 of `myServer-proxmox-info.exe` (v1.0.0): `14EBA66922752082BFAC9EF5BD5E63235C44F783DC0B42E824623A4EF31692B8`
 
 ```
 +-------------------------------+
